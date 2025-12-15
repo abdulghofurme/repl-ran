@@ -1,0 +1,141 @@
+---
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import { getPosts, urlFor } from '../../lib/sanity';
+
+const posts = await getPosts();
+
+function formatDate(dateString: string) {
+  return new Date(dateString).toLocaleDateString('id-ID', {
+    year: 'numeric',
+    month: 'long',
+    day: 'numeric'
+  });
+}
+---
+
+<BaseLayout title="Tulisan | Portfolio">
+  <section class="section">
+    <div class="container">
+      <h1 class="page-title">Tulisan</h1>
+      <p class="page-subtitle">Kumpulan catatan, pemikiran, dan artikel.</p>
+      
+      {posts.length > 0 ? (
+        <div class="posts-list">
+          {posts.map((post) => (
+            <a href={`/tulisan/${post.slug.current}`} class="post-card">
+              {post.coverImage && (
+                <div class="post-image">
+                  <img 
+                    src={urlFor(post.coverImage).width(400).height(250).quality(70).url()} 
+                    alt={post.title}
+                    loading="lazy"
+                  />
+                </div>
+              )}
+              <div class="post-content">
+                <h2 class="post-title">{post.title}</h2>
+                <time class="post-date">{formatDate(post.publishedAt)}</time>
+                {post.excerpt && <p class="post-excerpt">{post.excerpt}</p>}
+              </div>
+            </a>
+          ))}
+        </div>
+      ) : (
+        <div class="empty-state">
+          <p>Belum ada tulisan. Tambahkan tulisan melalui Sanity Studio.</p>
+        </div>
+      )}
+    </div>
+  </section>
+</BaseLayout>
+
+<style>
+  .page-title {
+    font-size: 2.5rem;
+    font-weight: 600;
+    letter-spacing: -0.03em;
+    margin-bottom: var(--spacing-xs);
+  }
+  
+  .page-subtitle {
+    color: var(--color-text-muted);
+    margin-bottom: var(--spacing-md);
+  }
+  
+  .posts-list {
+    display: flex;
+    flex-direction: column;
+    gap: var(--spacing-md);
+  }
+  
+  .post-card {
+    display: flex;
+    gap: var(--spacing-md);
+    padding: var(--spacing-sm);
+    background: white;
+    border-radius: 8px;
+    border: 1px solid var(--color-border);
+    transition: transform 0.2s ease, box-shadow 0.2s ease;
+  }
+  
+  .post-card:hover {
+    transform: translateY(-2px);
+    box-shadow: 0 8px 16px rgba(0, 0, 0, 0.06);
+  }
+  
+  .post-image {
+    flex-shrink: 0;
+    width: 200px;
+    height: 125px;
+    border-radius: 4px;
+    overflow: hidden;
+  }
+  
+  .post-image img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+  }
+  
+  .post-content {
+    flex: 1;
+  }
+  
+  .post-title {
+    font-size: 1.25rem;
+    font-weight: 600;
+    margin-bottom: 0.25rem;
+  }
+  
+  .post-date {
+    font-size: 0.875rem;
+    color: var(--color-text-muted);
+  }
+  
+  .post-excerpt {
+    margin-top: var(--spacing-xs);
+    font-size: 0.9375rem;
+    color: var(--color-text-muted);
+    line-height: 1.5;
+  }
+  
+  .empty-state {
+    text-align: center;
+    padding: var(--spacing-lg);
+    color: var(--color-text-muted);
+    background: white;
+    border-radius: 8px;
+    border: 1px dashed var(--color-border);
+  }
+  
+  @media (max-width: 768px) {
+    .post-card {
+      flex-direction: column;
+    }
+    
+    .post-image {
+      width: 100%;
+      height: 180px;
+    }
+  }
+</style>

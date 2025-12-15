@@ -1,0 +1,113 @@
+---
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import { getWorks, urlFor } from '../../lib/sanity';
+
+const works = await getWorks();
+const categories = ['Semua', 'Banner', 'Cover', 'Background', 'Video'];
+---
+
+<BaseLayout title="Karya | Portfolio">
+  <section class="section">
+    <div class="container">
+      <h1 class="page-title">Karya</h1>
+      <p class="page-subtitle">Koleksi karya desain dan video yang telah saya buat.</p>
+      
+      <div class="filter-tabs" id="category-filter">
+        {categories.map((cat) => (
+          <button 
+            class={`filter-tab ${cat === 'Semua' ? 'active' : ''}`}
+            data-category={cat}
+          >
+            {cat}
+          </button>
+        ))}
+      </div>
+      
+      {works.length > 0 ? (
+        <div class="grid grid-3" id="works-grid">
+          {works.map((work) => (
+            <a 
+              href={`/karya/${work.slug.current}`} 
+              class="card work-card"
+              data-category={work.category}
+            >
+              <div class="card-image">
+                {work.thumbnail && (
+                  <img 
+                    src={urlFor(work.thumbnail).width(600).quality(70).url()} 
+                    alt={work.title}
+                    loading="lazy"
+                  />
+                )}
+              </div>
+              <div class="card-content">
+                <h3 class="card-title">{work.title}</h3>
+                <p class="card-meta">{work.category} • {work.year}</p>
+                {work.description && (
+                  <p class="card-desc">{work.description.substring(0, 100)}...</p>
+                )}
+              </div>
+            </a>
+          ))}
+        </div>
+      ) : (
+        <div class="empty-state">
+          <p>Belum ada karya. Tambahkan karya melalui Sanity Studio.</p>
+        </div>
+      )}
+    </div>
+  </section>
+</BaseLayout>
+
+<script>
+  const filterTabs = document.querySelectorAll('.filter-tab');
+  const workCards = document.querySelectorAll('.work-card');
+  
+  filterTabs.forEach(tab => {
+    tab.addEventListener('click', () => {
+      filterTabs.forEach(t => t.classList.remove('active'));
+      tab.classList.add('active');
+      
+      const category = tab.getAttribute('data-category');
+      
+      workCards.forEach(card => {
+        const cardCategory = card.getAttribute('data-category');
+        if (category === 'Semua' || cardCategory === category) {
+          (card as HTMLElement).style.display = 'block';
+        } else {
+          (card as HTMLElement).style.display = 'none';
+        }
+      });
+    });
+  });
+</script>
+
+<style>
+  .page-title {
+    font-size: 2.5rem;
+    font-weight: 600;
+    letter-spacing: -0.03em;
+    margin-bottom: var(--spacing-xs);
+  }
+  
+  .page-subtitle {
+    color: var(--color-text-muted);
+    margin-bottom: var(--spacing-md);
+  }
+  
+  .card-desc {
+    font-size: 0.875rem;
+    color: var(--color-text-muted);
+    margin-top: var(--spacing-xs);
+    line-height: 1.5;
+  }
+  
+  .empty-state {
+    text-align: center;
+    padding: var(--spacing-lg);
+    color: var(--color-text-muted);
+    background: white;
+    border-radius: 8px;
+    border: 1px dashed var(--color-border);
+  }
+</style>

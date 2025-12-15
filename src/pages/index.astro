@@ -1,0 +1,110 @@
+---
+import BaseLayout from '../layouts/BaseLayout.astro';
+import { getLatestWorks, urlFor } from '../lib/sanity';
+
+const works = await getLatestWorks(9);
+---
+
+<BaseLayout title="Home | Portfolio">
+  <section class="hero section">
+    <div class="container">
+      <h1 class="hero-title">Creative Portfolio</h1>
+      <p class="hero-subtitle">
+        Selamat datang di portfolio saya. Di sini Anda dapat melihat koleksi karya desain, 
+        video, dan tulisan yang telah saya buat.
+      </p>
+    </div>
+  </section>
+
+  <section class="section">
+    <div class="container">
+      <div class="section-header">
+        <h2 class="section-title">Karya Terbaru</h2>
+        <a href="/karya" class="view-all">Lihat Semua →</a>
+      </div>
+      
+      {works.length > 0 ? (
+        <div class="grid grid-3">
+          {works.map((work) => (
+            <a href={`/karya/${work.slug.current}`} class="card">
+              <div class="card-image">
+                {work.thumbnail && (
+                  <img 
+                    src={urlFor(work.thumbnail).width(600).quality(70).url()} 
+                    alt={work.title}
+                    loading="lazy"
+                  />
+                )}
+              </div>
+              <div class="card-content">
+                <h3 class="card-title">{work.title}</h3>
+                <p class="card-meta">{work.category} • {work.year}</p>
+              </div>
+            </a>
+          ))}
+        </div>
+      ) : (
+        <div class="empty-state">
+          <p>Belum ada karya. Tambahkan karya melalui Sanity Studio.</p>
+        </div>
+      )}
+    </div>
+  </section>
+</BaseLayout>
+
+<style>
+  .hero {
+    text-align: center;
+    padding: var(--spacing-lg) 0;
+  }
+  
+  .hero-title {
+    font-size: 3rem;
+    font-weight: 600;
+    letter-spacing: -0.03em;
+    margin-bottom: var(--spacing-sm);
+  }
+  
+  .hero-subtitle {
+    font-size: 1.125rem;
+    color: var(--color-text-muted);
+    max-width: 600px;
+    margin: 0 auto;
+  }
+  
+  .section-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: var(--spacing-md);
+  }
+  
+  .section-header .section-title {
+    margin-bottom: 0;
+  }
+  
+  .view-all {
+    font-size: 0.9375rem;
+    font-weight: 500;
+    color: var(--color-text-muted);
+  }
+  
+  .empty-state {
+    text-align: center;
+    padding: var(--spacing-lg);
+    color: var(--color-text-muted);
+    background: white;
+    border-radius: 8px;
+    border: 1px dashed var(--color-border);
+  }
+  
+  @media (max-width: 768px) {
+    .hero-title {
+      font-size: 2rem;
+    }
+    
+    .hero-subtitle {
+      font-size: 1rem;
+    }
+  }
+</style>

@@ -1,0 +1,162 @@
+---
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import { getPosts, getPostBySlug, urlFor } from '../../lib/sanity';
+
+export async function getStaticPaths() {
+  const posts = await getPosts();
+  return posts.map((post) => ({
+    params: { slug: post.slug.current },
+  }));
+}
+
+const { slug } = Astro.params;
+const post = await getPostBySlug(slug!);
+
+if (!post) {
+  return Astro.redirect('/tulisan');
+}
+
+function formatDate(dateString: string) {
+  return new Date(dateString).toLocaleDateString('id-ID', {
+    year: 'numeric',
+    month: 'long',
+    day: 'numeric'
+  });
+}
+
+function renderBlock(block: any): string {
+  if (block._type === 'block') {
+    const text = block.children?.map((child: any) => {
+      let content = child.text || '';
+      if (child.marks?.includes('strong')) content = `<strong>${content}</strong>`;
+      if (child.marks?.includes('em')) content = `<em>${content}</em>`;
+      return content;
+    }).join('') || '';
+    
+    switch (block.style) {
+      case 'h1': return `<h1>${text}</h1>`;
+      case 'h2': return `<h2>${text}</h2>`;
+      case 'h3': return `<h3>${text}</h3>`;
+      case 'h4': return `<h4>${text}</h4>`;
+      case 'blockquote': return `<blockquote>${text}</blockquote>`;
+      default: return `<p>${text}</p>`;
+    }
+  }
+  return '';
+}
+---
+
+<BaseLayout title={`${post.title} | Tulisan`}>
+  <article class="section">
+    <div class="container article-container">
+      <a href="/tulisan" class="back-link">← Kembali ke Tulisan</a>
+      
+      <header class="article-header">
+        <h1 class="article-title">{post.title}</h1>
+        <time class="article-date">{formatDate(post.publishedAt)}</time>
+      </header>
+      
+      {post.coverImage && (
+        <div class="article-cover">
+          <img 
+            src={urlFor(post.coverImage).width(1200).quality(75).url()} 
+            alt={post.title}
+          />
+        </div>
+      )}
+      
+      {post.content && (
+        <div class="article-content">
+          {post.content.map((block) => (
+            <Fragment set:html={renderBlock(block)} />
+          ))}
+        </div>
+      )}
+    </div>
+  </article>
+</BaseLayout>
+
+<style>
+  .article-container {
+    max-width: 720px;
+  }
+  
+  .back-link {
+    display: inline-block;
+    color: var(--color-text-muted);
+    font-size: 0.9375rem;
+    margin-bottom: var(--spacing-md);
+  }
+  
+  .article-header {
+    margin-bottom: var(--spacing-md);
+  }
+  
+  .article-title {
+    font-size: 2.5rem;
+    font-weight: 600;
+    letter-spacing: -0.03em;
+    margin-bottom: var(--spacing-xs);
+    line-height: 1.2;
+  }
+  
+  .article-date {
+    font-size: 0.9375rem;
+    color: var(--color-text-muted);
+  }
+  
+  .article-cover {
+    margin-bottom: var(--spacing-md);
+    border-radius: 8px;
+    overflow: hidden;
+  }
+  
+  .article-cover img {
+    width: 100%;
+  }
+  
+  .article-content {
+    line-height: 1.8;
+    font-size: 1.0625rem;
+  }
+  
+  .article-content :global(h1),
+  .article-content :global(h2),
+  .article-content :global(h3),
+  .article-content :global(h4) {
+    margin-top: var(--spacing-md);
+    margin-bottom: var(--spacing-sm);
+    font-weight: 600;
+  }
+  
+  .article-content :global(h2) {
+    font-size: 1.5rem;
+  }
+  
+  .article-content :global(h3) {
+    font-size: 1.25rem;
+  }
+  
+  .article-content :global(p) {
+    margin-bottom: var(--spacing-sm);
+    color: var(--color-text);
+  }
+  
+  .article-content :global(blockquote) {
+    border-left: 3px solid var(--color-accent);
+    padding-left: var(--spacing-sm);
+    margin: var(--spacing-sm) 0;
+    font-style: italic;
+    color: var(--color-text-muted);
+  }
+  
+  @media (max-width: 768px) {
+    .article-title {
+      font-size: 1.75rem;
+    }
+    
+    .article-content {
+      font-size: 1rem;
+    }
+  }
+</style>

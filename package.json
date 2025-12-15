@@ -1,0 +1,20 @@
+{
+  "name": "portfolio-website",
+  "type": "module",
+  "version": "1.0.0",
+  "scripts": {
+    "dev": "astro dev --host 0.0.0.0 --port 5000",
+    "build": "astro build",
+    "preview": "astro preview",
+    "studio": "cd studio && npx sanity dev"
+  },
+  "dependencies": {
+    "astro": "^4.16.0",
+    "@astrojs/node": "^8.3.0",
+    "@sanity/client": "^6.21.0",
+    "@sanity/image-url": "^1.0.2"
+  },
+  "devDependencies": {
+    "typescript": "^5.6.0"
+  }
+}

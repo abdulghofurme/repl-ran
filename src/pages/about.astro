@@ -1,0 +1,77 @@
+---
+import BaseLayout from '../layouts/BaseLayout.astro';
+---
+
+<BaseLayout title="About | Portfolio">
+  <section class="section">
+    <div class="container about-container">
+      <h1 class="page-title">About</h1>
+      
+      <div class="about-content">
+        <p>
+          Selamat datang di portfolio saya. Saya adalah seorang desainer dan content editor 
+          yang berfokus pada penciptaan karya visual yang menarik dan bermakna.
+        </p>
+        
+        <p>
+          Portfolio ini berfungsi sebagai arsip kreatif dan pelacak perkembangan karya-karya saya, 
+          mulai dari banner, cover, background, hingga video.
+        </p>
+        
+        <h2>Layanan</h2>
+        <ul>
+          <li>Desain Banner</li>
+          <li>Desain Cover</li>
+          <li>Desain Background</li>
+          <li>Produksi Video</li>
+        </ul>
+        
+        <h2>Kontak</h2>
+        <p>
+          Jika Anda tertarik untuk berkolaborasi atau memiliki pertanyaan, 
+          silakan hubungi saya melalui email atau media sosial.
+        </p>
+      </div>
+    </div>
+  </section>
+</BaseLayout>
+
+<style>
+  .about-container {
+    max-width: 720px;
+  }
+  
+  .page-title {
+    font-size: 2.5rem;
+    font-weight: 600;
+    letter-spacing: -0.03em;
+    margin-bottom: var(--spacing-md);
+  }
+  
+  .about-content {
+    line-height: 1.8;
+    font-size: 1.0625rem;
+  }
+  
+  .about-content p {
+    margin-bottom: var(--spacing-sm);
+    color: var(--color-text);
+  }
+  
+  .about-content h2 {
+    font-size: 1.5rem;
+    font-weight: 600;
+    margin-top: var(--spacing-md);
+    margin-bottom: var(--spacing-sm);
+  }
+  
+  .about-content ul {
+    margin-left: var(--spacing-md);
+    margin-bottom: var(--spacing-sm);
+  }
+  
+  .about-content li {
+    margin-bottom: 0.5rem;
+    color: var(--color-text-muted);
+  }
+</style>

@@ -1,0 +1,184 @@
+---
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import { getWorks, getWorkBySlug, urlFor, getVideoEmbedUrl } from '../../lib/sanity';
+
+export async function getStaticPaths() {
+  const works = await getWorks();
+  return works.map((work) => ({
+    params: { slug: work.slug.current },
+  }));
+}
+
+const { slug } = Astro.params;
+const work = await getWorkBySlug(slug!);
+
+if (!work) {
+  return Astro.redirect('/karya');
+}
+---
+
+<BaseLayout title={`${work.title} | Karya`}>
+  <article class="section">
+    <div class="container">
+      <a href="/karya" class="back-link">← Kembali ke Karya</a>
+      
+      <header class="work-header">
+        <h1 class="work-title">{work.title}</h1>
+        <div class="work-meta">
+          <span class="category-badge">{work.category}</span>
+          <span>{work.year}</span>
+        </div>
+      </header>
+      
+      {work.thumbnail && (
+        <div class="work-thumbnail">
+          <img 
+            src={urlFor(work.thumbnail).width(1200).quality(75).url()} 
+            alt={work.title}
+          />
+        </div>
+      )}
+      
+      {work.description && (
+        <div class="work-description">
+          <h2>Deskripsi</h2>
+          <p>{work.description}</p>
+        </div>
+      )}
+      
+      {work.gallery && work.gallery.length > 0 && (
+        <div class="work-gallery">
+          <h2>Galeri</h2>
+          <div class="gallery">
+            {work.gallery.map((item) => (
+              <div class="gallery-item">
+                {item._type === 'image' && item.asset && (
+                  <img 
+                    src={urlFor(item).width(1000).quality(75).url()} 
+                    alt="Gallery image"
+                    loading="lazy"
+                  />
+                )}
+                {item._type === 'videoEmbed' && item.url && (
+                  <div class="video-embed">
+                    {getVideoEmbedUrl(item.url) ? (
+                      <iframe 
+                        src={getVideoEmbedUrl(item.url)!}
+                        title="Video embed"
+                        allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture"
+                        allowfullscreen
+                      />
+                    ) : (
+                      <a href={item.url} target="_blank" rel="noopener noreferrer">
+                        {item.thumbnail ? (
+                          <div class="video-thumbnail">
+                            <img 
+                              src={urlFor(item.thumbnail).width(800).quality(70).url()} 
+                              alt="Video thumbnail"
+                            />
+                          </div>
+                        ) : (
+                          <span>Tonton Video →</span>
+                        )}
+                      </a>
+                    )}
+                  </div>
+                )}
+              </div>
+            ))}
+          </div>
+        </div>
+      )}
+      
+      {work.notes && (
+        <div class="work-notes">
+          <h2>Catatan Pribadi</h2>
+          <p>{work.notes}</p>
+        </div>
+      )}
+    </div>
+  </article>
+</BaseLayout>
+
+<style>
+  .back-link {
+    display: inline-block;
+    color: var(--color-text-muted);
+    font-size: 0.9375rem;
+    margin-bottom: var(--spacing-md);
+  }
+  
+  .work-header {
+    margin-bottom: var(--spacing-md);
+  }
+  
+  .work-title {
+    font-size: 2.5rem;
+    font-weight: 600;
+    letter-spacing: -0.03em;
+    margin-bottom: var(--spacing-xs);
+  }
+  
+  .work-meta {
+    display: flex;
+    align-items: center;
+    gap: var(--spacing-sm);
+    color: var(--color-text-muted);
+  }
+  
+  .category-badge {
+    background: var(--color-accent);
+    color: white;
+    padding: 0.25rem 0.75rem;
+    border-radius: 20px;
+    font-size: 0.75rem;
+    font-weight: 500;
+  }
+  
+  .work-thumbnail {
+    margin-bottom: var(--spacing-md);
+    border-radius: 8px;
+    overflow: hidden;
+  }
+  
+  .work-thumbnail img {
+    width: 100%;
+  }
+  
+  .work-description,
+  .work-gallery,
+  .work-notes {
+    margin-bottom: var(--spacing-md);
+  }
+  
+  .work-description h2,
+  .work-gallery h2,
+  .work-notes h2 {
+    font-size: 1.25rem;
+    font-weight: 600;
+    margin-bottom: var(--spacing-sm);
+  }
+  
+  .work-description p,
+  .work-notes p {
+    color: var(--color-text-muted);
+    line-height: 1.7;
+  }
+  
+  .work-notes {
+    background: #f5f5f5;
+    padding: var(--spacing-md);
+    border-radius: 8px;
+  }
+  
+  .video-embed {
+    border-radius: 8px;
+    overflow: hidden;
+  }
+  
+  @media (max-width: 768px) {
+    .work-title {
+      font-size: 1.75rem;
+    }
+  }
+</style>

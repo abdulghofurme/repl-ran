@@ -1,0 +1,183 @@
+Role & Context
+
+You are a senior frontend engineer and system architect.
+Build a personal portfolio website for a designer & content editor.
+The site must be simple, fast, and non-technical-user friendly for content editing.
+
+Tech Stack (STRICT)
+
+Framework: Astro
+
+CMS: Sanity
+
+Styling: minimal, clean, responsive (no heavy animations)
+
+Output: static-first, SEO-friendly
+
+Target user (editor): non-technical, content-focused
+
+Core Goals
+
+Allow a non-technical user to:
+
+Add portfolio works
+
+Upload images easily
+
+Add video via URL (YouTube/Vimeo)
+
+Write short notes or blog posts
+
+Serve as:
+
+Visual portfolio
+
+Creative archive
+
+Progress tracker
+
+Be scalable without changing CMS later
+
+Content Model (Sanity)
+Document Type: work (Portfolio Item)
+
+Fields (use HUMAN-FRIENDLY labels in Sanity Studio):
+
+title (string) → “Judul Karya”
+
+category (string, dropdown):
+
+Banner
+
+Cover
+
+Background
+
+Video
+
+year (number)
+
+thumbnail (image) → “Gambar Utama”
+
+gallery (array, HYBRID):
+
+Image upload
+
+OR Video object:
+
+url (video link)
+
+thumbnail (image)
+
+description (text) → “Deskripsi Singkat”
+
+notes (text, optional) → “Catatan Pribadi”
+
+Auto-generate slug internally (hidden from editor)
+
+Document Type: post (Writing / Notes)
+
+Fields:
+
+title
+
+coverImage
+
+excerpt
+
+content (rich text)
+
+publishedAt
+
+UX Rules for Sanity Studio
+
+Rename menus:
+
+“Works” → Karya
+
+“Posts” → Tulisan
+
+Hide technical fields from editors
+
+Enable preview pane
+
+Default sorting: newest first
+
+Use clear helper text (no developer jargon)
+
+Website Structure (Astro)
+
+Pages:
+
+/ → Home
+
+Intro section
+
+Latest works (max 9)
+
+/karya → Portfolio list (filter by category)
+
+/karya/[slug] → Work detail
+
+Gallery rendering:
+
+Images → <img>
+
+Video URL → <iframe> or <video>
+
+/tulisan → Writing list
+
+/tulisan/[slug]
+
+/about
+
+Gallery Rendering Logic
+
+If gallery item is image → responsive <img> with lazy loading
+
+If gallery item is video:
+
+YouTube/Vimeo → iframe embed
+
+Use provided thumbnail as preview
+
+Performance & Best Practices
+
+Use Sanity image pipeline (resize, quality 60–75%)
+
+Do NOT upload large video files to Sanity
+
+Static generation for all pages
+
+Mobile-first layout
+
+Deliverables Expected
+
+Sanity schema files (clean, readable)
+
+Astro project structure
+
+Sanity client setup
+
+Example GROQ queries:
+
+getWorks
+
+getWorkBySlug
+
+getPosts
+
+Minimal but elegant UI (neutral typography)
+
+Important Constraints
+
+Do NOT overengineer
+
+Do NOT add authentication
+
+Do NOT add dashboards
+
+Focus on content clarity and ease of editing
+
+End goal:
+A portfolio website where the developer sets up once, and the editor can confidently manage content without technical knowledge.

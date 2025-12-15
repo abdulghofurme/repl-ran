@@ -1,6 +1,6 @@
 ---
 import BaseLayout from '../../layouts/BaseLayout.astro';
-import { getPosts, urlFor } from '../../lib/sanity';
+import { getPosts, urlFor, isSanityConfigured } from '../../lib/sanity';
 
 const posts = await getPosts();
 
@@ -19,7 +19,18 @@ function formatDate(dateString: string) {
       <h1 class="page-title">Tulisan</h1>
       <p class="page-subtitle">Kumpulan catatan, pemikiran, dan artikel.</p>
       
-      {posts.length > 0 ? (
+      {!isSanityConfigured ? (
+        <div class="setup-notice">
+          <h3>Pengaturan Diperlukan</h3>
+          <p>Hubungkan dengan Sanity CMS untuk melihat tulisan:</p>
+          <ol>
+            <li>Buat project di <a href="https://sanity.io/manage" target="_blank" rel="noopener">sanity.io/manage</a></li>
+            <li>Tambahkan environment variables:<br/>
+              <code>PUBLIC_SANITY_PROJECT_ID</code> dan <code>PUBLIC_SANITY_DATASET</code></li>
+            <li>Jalankan Sanity Studio untuk menambahkan konten</li>
+          </ol>
+        </div>
+      ) : posts.length > 0 ? (
         <div class="posts-list">
           {posts.map((post) => (
             <a href={`/tulisan/${post.slug.current}`} class="post-card">
@@ -99,6 +110,7 @@ function formatDate(dateString: string) {
   
   .post-content {
     flex: 1;
+    min-width: 0;
   }
   
   .post-title {
@@ -128,7 +140,41 @@ function formatDate(dateString: string) {
     border: 1px dashed var(--color-border);
   }
   
+  .setup-notice {
+    background: #f8f9fa;
+    border: 1px solid var(--color-border);
+    border-radius: 8px;
+    padding: var(--spacing-md);
+  }
+  
+  .setup-notice h3 {
+    margin-bottom: var(--spacing-sm);
+    font-size: 1.25rem;
+  }
+  
+  .setup-notice ol {
+    margin-left: var(--spacing-md);
+    margin-top: var(--spacing-sm);
+    line-height: 2;
+  }
+  
+  .setup-notice code {
+    background: #e9ecef;
+    padding: 0.2rem 0.4rem;
+    border-radius: 4px;
+    font-size: 0.875rem;
+  }
+  
+  .setup-notice a {
+    color: #0066cc;
+    text-decoration: underline;
+  }
+  
   @media (max-width: 768px) {
+    .page-title {
+      font-size: 2rem;
+    }
+    
     .post-card {
       flex-direction: column;
     }

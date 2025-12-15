@@ -1,6 +1,6 @@
 ---
 import BaseLayout from '../layouts/BaseLayout.astro';
-import { getLatestWorks, urlFor } from '../lib/sanity';
+import { getLatestWorks, urlFor, isSanityConfigured } from '../lib/sanity';
 
 const works = await getLatestWorks(9);
 ---
@@ -23,7 +23,18 @@ const works = await getLatestWorks(9);
         <a href="/karya" class="view-all">Lihat Semua →</a>
       </div>
       
-      {works.length > 0 ? (
+      {!isSanityConfigured ? (
+        <div class="setup-notice">
+          <h3>Selamat datang!</h3>
+          <p>Untuk mulai menggunakan portfolio ini, hubungkan dengan Sanity CMS:</p>
+          <ol>
+            <li>Buat project di <a href="https://sanity.io/manage" target="_blank" rel="noopener">sanity.io/manage</a></li>
+            <li>Tambahkan environment variables:<br/>
+              <code>PUBLIC_SANITY_PROJECT_ID</code> dan <code>PUBLIC_SANITY_DATASET</code></li>
+            <li>Jalankan Sanity Studio untuk menambahkan konten</li>
+          </ol>
+        </div>
+      ) : works.length > 0 ? (
         <div class="grid grid-3">
           {works.map((work) => (
             <a href={`/karya/${work.slug.current}`} class="card">
@@ -96,6 +107,36 @@ const works = await getLatestWorks(9);
     background: white;
     border-radius: 8px;
     border: 1px dashed var(--color-border);
+  }
+  
+  .setup-notice {
+    background: #f8f9fa;
+    border: 1px solid var(--color-border);
+    border-radius: 8px;
+    padding: var(--spacing-md);
+  }
+  
+  .setup-notice h3 {
+    margin-bottom: var(--spacing-sm);
+    font-size: 1.25rem;
+  }
+  
+  .setup-notice ol {
+    margin-left: var(--spacing-md);
+    margin-top: var(--spacing-sm);
+    line-height: 2;
+  }
+  
+  .setup-notice code {
+    background: #e9ecef;
+    padding: 0.2rem 0.4rem;
+    border-radius: 4px;
+    font-size: 0.875rem;
+  }
+  
+  .setup-notice a {
+    color: #0066cc;
+    text-decoration: underline;
   }
   
   @media (max-width: 768px) {

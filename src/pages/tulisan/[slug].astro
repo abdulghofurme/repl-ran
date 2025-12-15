@@ -1,16 +1,26 @@
 ---
 import BaseLayout from '../../layouts/BaseLayout.astro';
-import { getPosts, getPostBySlug, urlFor } from '../../lib/sanity';
+import { getPosts, getPostBySlug, urlFor, isSanityConfigured } from '../../lib/sanity';
 
 export async function getStaticPaths() {
   const posts = await getPosts();
+  if (posts.length === 0) {
+    return [];
+  }
   return posts.map((post) => ({
     params: { slug: post.slug.current },
   }));
 }
 
+export const prerender = true;
+
 const { slug } = Astro.params;
-const post = await getPostBySlug(slug!);
+
+if (!isSanityConfigured || !slug) {
+  return Astro.redirect('/tulisan');
+}
+
+const post = await getPostBySlug(slug);
 
 if (!post) {
   return Astro.redirect('/tulisan');
@@ -30,8 +40,18 @@ function renderBlock(block: any): string {
       let content = child.text || '';
       if (child.marks?.includes('strong')) content = `<strong>${content}</strong>`;
       if (child.marks?.includes('em')) content = `<em>${content}</em>`;
+      if (child.marks?.includes('underline')) content = `<u>${content}</u>`;
+      if (child.marks?.includes('strike-through')) content = `<s>${content}</s>`;
+      if (child.marks?.includes('code')) content = `<code>${content}</code>`;
       return content;
     }).join('') || '';
+    
+    if (block.listItem === 'bullet') {
+      return `<li>${text}</li>`;
+    }
+    if (block.listItem === 'number') {
+      return `<li>${text}</li>`;
+    }
     
     switch (block.style) {
       case 'h1': return `<h1>${text}</h1>`;
@@ -39,11 +59,55 @@ function renderBlock(block: any): string {
       case 'h3': return `<h3>${text}</h3>`;
       case 'h4': return `<h4>${text}</h4>`;
       case 'blockquote': return `<blockquote>${text}</blockquote>`;
-      default: return `<p>${text}</p>`;
+      default: return text ? `<p>${text}</p>` : '';
     }
   }
+  
+  if (block._type === 'image' && block.asset) {
+    const imageUrl = urlFor(block).width(800).quality(75).url();
+    return `<figure class="content-image"><img src="${imageUrl}" alt="${block.alt || ''}" loading="lazy" /></figure>`;
+  }
+  
   return '';
 }
+
+function wrapLists(blocks: any[]): string {
+  let html = '';
+  let inBulletList = false;
+  let inNumberList = false;
+  
+  blocks.forEach((block, index) => {
+    const isBullet = block.listItem === 'bullet';
+    const isNumber = block.listItem === 'number';
+    const nextBlock = blocks[index + 1];
+    const nextIsBullet = nextBlock?.listItem === 'bullet';
+    const nextIsNumber = nextBlock?.listItem === 'number';
+    
+    if (isBullet && !inBulletList) {
+      html += '<ul>';
+      inBulletList = true;
+    }
+    if (isNumber && !inNumberList) {
+      html += '<ol>';
+      inNumberList = true;
+    }
+    
+    html += renderBlock(block);
+    
+    if (inBulletList && !nextIsBullet) {
+      html += '</ul>';
+      inBulletList = false;
+    }
+    if (inNumberList && !nextIsNumber) {
+      html += '</ol>';
+      inNumberList = false;
+    }
+  });
+  
+  return html;
+}
+
+const contentHtml = post.content ? wrapLists(post.content) : '';
 ---
 
 <BaseLayout title={`${post.title} | Tulisan`}>
@@ -65,12 +129,8 @@ function renderBlock(block: any): string {
         </div>
       )}
       
-      {post.content && (
-        <div class="article-content">
-          {post.content.map((block) => (
-            <Fragment set:html={renderBlock(block)} />
-          ))}
-        </div>
+      {contentHtml && (
+        <div class="article-content" set:html={contentHtml} />
       )}
     </div>
   </article>
@@ -148,6 +208,32 @@ function renderBlock(block: any): string {
     margin: var(--spacing-sm) 0;
     font-style: italic;
     color: var(--color-text-muted);
+  }
+  
+  .article-content :global(ul),
+  .article-content :global(ol) {
+    margin: var(--spacing-sm) 0;
+    padding-left: var(--spacing-md);
+  }
+  
+  .article-content :global(li) {
+    margin-bottom: 0.5rem;
+  }
+  
+  .article-content :global(code) {
+    background: #f5f5f5;
+    padding: 0.2rem 0.4rem;
+    border-radius: 4px;
+    font-size: 0.9em;
+  }
+  
+  .article-content :global(.content-image) {
+    margin: var(--spacing-md) 0;
+  }
+  
+  .article-content :global(.content-image img) {
+    width: 100%;
+    border-radius: 8px;
   }
   
   @media (max-width: 768px) {

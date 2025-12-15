@@ -97,8 +97,30 @@ const { title, description = 'Portfolio website for creative works and writings'
   }
   
   @media (max-width: 768px) {
+    .nav {
+      height: 56px;
+    }
+    
+    .nav-logo {
+      font-size: 1.125rem;
+    }
+    
     .nav-links {
-      gap: 1rem;
+      gap: 0.75rem;
+    }
+    
+    .nav-links a {
+      font-size: 0.875rem;
+    }
+  }
+  
+  @media (max-width: 480px) {
+    .nav-links {
+      gap: 0.5rem;
+    }
+    
+    .nav-links a {
+      font-size: 0.8125rem;
     }
   }
 </style>

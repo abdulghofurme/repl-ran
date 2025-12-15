@@ -1,16 +1,26 @@
 ---
 import BaseLayout from '../../layouts/BaseLayout.astro';
-import { getWorks, getWorkBySlug, urlFor, getVideoEmbedUrl } from '../../lib/sanity';
+import { getWorks, getWorkBySlug, urlFor, getVideoEmbedUrl, isSanityConfigured } from '../../lib/sanity';
 
 export async function getStaticPaths() {
   const works = await getWorks();
+  if (works.length === 0) {
+    return [];
+  }
   return works.map((work) => ({
     params: { slug: work.slug.current },
   }));
 }
 
+export const prerender = true;
+
 const { slug } = Astro.params;
-const work = await getWorkBySlug(slug!);
+
+if (!isSanityConfigured || !slug) {
+  return Astro.redirect('/karya');
+}
+
+const work = await getWorkBySlug(slug);
 
 if (!work) {
   return Astro.redirect('/karya');
@@ -124,6 +134,7 @@ if (!work) {
     align-items: center;
     gap: var(--spacing-sm);
     color: var(--color-text-muted);
+    flex-wrap: wrap;
   }
   
   .category-badge {
